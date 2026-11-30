@@ -14,6 +14,7 @@ public static class ServiceMappingExtensions
             entity.Title,
             entity.Description,
             entity.Price,
+            entity.DurationMinutes,
             entity.IsActive,
             entity.DoctorId
         );
@@ -27,6 +28,7 @@ public static class ServiceMappingExtensions
             Title = dto.Title,
             Description = dto.Description,
             Price = dto.Price,
+            DurationMinutes = dto.DurationMinutes,
             IsActive = dto.IsActive,
             DoctorId = dto.DoctorId
         };
@@ -40,6 +42,7 @@ public static class ServiceMappingExtensions
             Title = dto.Title,
             Description = dto.Description,
             Price = dto.Price,
+            DurationMinutes = dto.DurationMinutes,
             IsActive = dto.IsActive,
             DoctorId = dto.DoctorId
         };

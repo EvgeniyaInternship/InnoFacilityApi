@@ -86,7 +86,7 @@ PostgreSQL persistence. References Domain only.
 | --- | --- |
 | `Data` | `DatabaseOptions` bound from `ConnectionStrings`, and `NpgsqlConnectionFactory` |
 | `Repositories` | `OfficeRepository`, `ServiceRepository`, `SpecializationRepository`, and `SqlPredicateBuilder` |
-| `Scripts` | `001_init.sql` |
+| `Scripts` | `001_init.sql`, `002_add_service_duration.sql` |
 
 `NpgsqlConnectionFactory` creates and opens an `NpgsqlConnection`. It stays in Infrastructure. Domain interfaces do not mention connections.
 
@@ -98,11 +98,11 @@ Each repository owns its SQL text. `SqlPredicateBuilder` turns the repository `E
 
 | Table | Columns |
 | --- | --- |
-| `Services` | `Id uuid` primary key, `Title text` not null, `Description text` not null, `Price numeric` not null, `IsActive boolean` not null default true, `DoctorId uuid` not null |
+| `Services` | `Id uuid` primary key, `Title text` not null, `Description text` not null, `Price numeric` not null, `DurationMinutes integer` not null, `IsActive boolean` not null default true, `DoctorId uuid` not null |
 | `Specializations` | `Id uuid` primary key, `Title text` not null, `Description text` not null |
 | `Offices` | `Id uuid` primary key, `Title text` not null |
 
-Column names match the C# property names (`Id`, `Title`, `Description`, `Price`, `IsActive`, `DoctorId`).
+Column names match the C# property names (`Id`, `Title`, `Description`, `Price`, `DurationMinutes`, `IsActive`, `DoctorId`). `DurationMinutes` is the visit length in minutes and must be greater than 0.
 
 ### FacilityApi.Api
 
@@ -180,12 +180,13 @@ dotnet run --project FacilityApi.Api --launch-profile http
 
 The `http` profile listens on `http://localhost:5035`. Swagger: `http://localhost:5035/swagger`. The `https` profile also listens on `https://localhost:7224`.
 
-Apply the schema with `psql` (there is no `dotnet ef` command in this service):
+Apply the schema with `psql` inside the `facility-db` container (there is no `dotnet ef` command in this service, and `psql` does not need to be installed on Windows):
 
 ```powershell
-psql "host=localhost port=5434 dbname=facility user=postgres" -f FacilityApi.Infrastructure/Scripts/001_init.sql
+Get-Content FacilityApi.Infrastructure/Scripts/001_init.sql | docker exec -i facility-db psql -U postgres -d facility
+Get-Content FacilityApi.Infrastructure/Scripts/002_add_service_duration.sql | docker exec -i facility-db psql -U postgres -d facility
 ```
 
-Compose runs that script only when the `facility-db` volume is empty. This repository has a `Dockerfile` and no Compose file. Start the shared stack from `InnoInfrastructure`.
+`002_add_service_duration.sql` adds `DurationMinutes` to a database created before that column existed. Existing rows are set to 30 minutes. Compose runs `001_init.sql` only when the `facility-db` volume is empty. This repository has a `Dockerfile` and no Compose file. Start the shared stack from `InnoInfrastructure`. Docker Desktop must be running so the `facility-db` container is up.
 
 Keycloak realm roles must match the Profiles role names: `Admin`, `Receptionist`, `Doctor`, `Patient`. `DoctorId` on a service is the Profiles doctor profile id, not the account id.

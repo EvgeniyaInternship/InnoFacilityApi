@@ -30,7 +30,7 @@ public sealed class ServiceRepository(NpgsqlConnectionFactory connectionFactory)
             connectionFactory,
             (connection, transaction, token) => connection.QueryFirstOrDefaultAsync<ServiceEntity>(new CommandDefinition(
                 $"""
-                SELECT "Id", "Title", "Description", "Price", "IsActive", "DoctorId"
+                SELECT "Id", "Title", "Description", "Price", "DurationMinutes", "IsActive", "DoctorId"
                 FROM "Services"
                 WHERE {where}
                 LIMIT 1
@@ -50,7 +50,7 @@ public sealed class ServiceRepository(NpgsqlConnectionFactory connectionFactory)
         var (where, parameters) = SqlPredicateBuilder.Build(predicate);
         var sql = SqlPredicateBuilder.AppendPage(
             $"""
-            SELECT "Id", "Title", "Description", "Price", "IsActive", "DoctorId"
+            SELECT "Id", "Title", "Description", "Price", "DurationMinutes", "IsActive", "DoctorId"
             FROM "Services"
             WHERE {where}
             """,
@@ -73,8 +73,8 @@ public sealed class ServiceRepository(NpgsqlConnectionFactory connectionFactory)
             connectionFactory,
             (connection, transaction, token) => connection.ExecuteAsync(new CommandDefinition(
                 """
-                INSERT INTO "Services" ("Id", "Title", "Description", "Price", "IsActive", "DoctorId")
-                VALUES (@Id, @Title, @Description, @Price, @IsActive, @DoctorId)
+                INSERT INTO "Services" ("Id", "Title", "Description", "Price", "DurationMinutes", "IsActive", "DoctorId")
+                VALUES (@Id, @Title, @Description, @Price, @DurationMinutes, @IsActive, @DoctorId)
                 """,
                 entity,
                 transaction,
@@ -91,8 +91,8 @@ public sealed class ServiceRepository(NpgsqlConnectionFactory connectionFactory)
             connectionFactory,
             (connection, transaction, token) => connection.ExecuteAsync(new CommandDefinition(
                 """
-                INSERT INTO "Services" ("Id", "Title", "Description", "Price", "IsActive", "DoctorId")
-                VALUES (@Id, @Title, @Description, @Price, @IsActive, @DoctorId)
+                INSERT INTO "Services" ("Id", "Title", "Description", "Price", "DurationMinutes", "IsActive", "DoctorId")
+                VALUES (@Id, @Title, @Description, @Price, @DurationMinutes, @IsActive, @DoctorId)
                 """,
                 entities,
                 transaction,
@@ -110,6 +110,7 @@ public sealed class ServiceRepository(NpgsqlConnectionFactory connectionFactory)
                 SET "Title" = @Title,
                     "Description" = @Description,
                     "Price" = @Price,
+                    "DurationMinutes" = @DurationMinutes,
                     "IsActive" = @IsActive,
                     "DoctorId" = @DoctorId
                 WHERE "Id" = @Id
@@ -133,6 +134,7 @@ public sealed class ServiceRepository(NpgsqlConnectionFactory connectionFactory)
                 SET "Title" = @Title,
                     "Description" = @Description,
                     "Price" = @Price,
+                    "DurationMinutes" = @DurationMinutes,
                     "IsActive" = @IsActive,
                     "DoctorId" = @DoctorId
                 WHERE "Id" = @Id

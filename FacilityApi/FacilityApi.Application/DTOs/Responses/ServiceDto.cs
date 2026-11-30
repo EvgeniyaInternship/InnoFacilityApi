@@ -5,6 +5,7 @@ public sealed record ServiceDto(
     string Title,
     string Description,
     decimal Price,
+    int DurationMinutes,
     bool IsActive,
     Guid DoctorId
 );
