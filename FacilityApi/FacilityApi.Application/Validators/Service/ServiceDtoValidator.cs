@@ -15,6 +15,8 @@ public sealed class ServiceDtoValidator : AbstractValidator<ServiceDto>
             .NotEmpty();
         RuleFor(x => x.Price)
             .GreaterThanOrEqualTo(0);
+        RuleFor(x => x.DurationMinutes)
+            .GreaterThan(0);
         RuleFor(x => x.DoctorId)
             .NotEmpty();
     }

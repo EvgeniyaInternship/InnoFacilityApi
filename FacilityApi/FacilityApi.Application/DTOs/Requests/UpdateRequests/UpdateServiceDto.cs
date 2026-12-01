@@ -5,6 +5,7 @@ public sealed record UpdateServiceDto(
     string Title,
     string Description,
     decimal Price,
+    int DurationMinutes,
     bool IsActive,
     Guid DoctorId
 );
